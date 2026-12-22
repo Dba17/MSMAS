@@ -6,7 +6,7 @@ import { authenticate, requireAdmin } from "../middleware/auth.js";
 const router = Router();
 
 // GET all classes
-router.get("/", authenticate, async (req, res) => {
+router.get("/", authenticate, requireAdmin, async (req, res) => {
   try {
     const result = await pool.query(`
       SELECT c.*, t.name AS teacher_name

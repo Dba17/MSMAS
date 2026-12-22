@@ -6,7 +6,16 @@ import { authenticate, requireAdmin } from "../middleware/auth.js";
 const router = Router();
 
 // GET enrollments
+
+// ADMIN: Get all enrollments
+// TEACHER: Get enrollments only in assigned classes
 router.get("/", authenticate, async (req, res) => {
+  if (!["admin", "teacher"].includes(req.user.role)) {
+    return res.status(403).json({
+      error: "Access denied"
+    });
+  }
+
   try {
     const { class_id, academic_year, semester } = req.query;
 
@@ -23,6 +32,29 @@ router.get("/", authenticate, async (req, res) => {
     `;
 
     const params = [];
+
+    if (req.user.role === "teacher") {
+      const teacherResult = await pool.query(
+        "SELECT id FROM teachers WHERE user_id = $1",
+        [req.user.id]
+      );
+
+      if (!teacherResult.rowCount) {
+        return res.status(403).json({
+          error: "Teacher record not found"
+        });
+      }
+
+      params.push(teacherResult.rows[0].id);
+      query += `
+        AND EXISTS (
+          SELECT 1
+          FROM teaching_assignments ta
+          WHERE ta.class_id = e.class_id
+          AND ta.teacher_id = $${params.length}
+        )
+      `;
+    }
 
     if (class_id) {
       params.push(class_id);
@@ -45,9 +77,12 @@ router.get("/", authenticate, async (req, res) => {
     res.json(result.rows);
   } catch (err) {
     console.error("Get enrollments error:", err.message);
-    res.status(500).json({ error: "Failed to fetch enrollments" });
+    res.status(500).json({
+      error: "Failed to fetch enrollments"
+    });
   }
 });
+
 
 // CREATE enrollment
 router.post("/", authenticate, requireAdmin, async (req, res) => {

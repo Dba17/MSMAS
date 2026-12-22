@@ -22,8 +22,26 @@ const PrivateRoute = ({ children }) => {
   );
 };
 
+const RoleRoute = ({ allowedRoles, children }) => {
+  const role = localStorage.getItem("role");
+
+  if (!localStorage.getItem("token")) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (!allowedRoles.includes(role)) {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+};
+
 const PublicRoute = ({ children }) => {
-  return localStorage.getItem("token") ? <Navigate to="/" replace /> : children;
+  return localStorage.getItem("token") ? (
+    <Navigate to="/" replace />
+  ) : (
+    children
+  );
 };
 
 export default function App() {
@@ -40,8 +58,10 @@ export default function App() {
             </PublicRoute>
           }
         />
+
         <Route path="/register" element={<Register />} />
         <Route path="/register-student" element={<RegisterStudent />} />
+
         <Route
           path="/"
           element={
@@ -51,17 +71,90 @@ export default function App() {
           }
         >
           <Route index element={<Dashboard />} />
-          <Route path="students" element={<Students />} />
-          <Route path="departments" element={<Departments />} />
-          <Route path="subjects" element={<Subjects />} />
-          <Route path="teachers" element={<Teachers />} />
-          <Route path="classes" element={<Classes />} />
-          <Route path="enrollments" element={<Enrollments />} />
-          <Route path="class-assignments" element={<ClassAssignments />} />
-          <Route path="marks" element={<Marks />} />
-          <Route path="report" element={<Report />} />
+
+          <Route
+            path="students"
+            element={
+              <RoleRoute allowedRoles={["admin"]}>
+                <Students />
+              </RoleRoute>
+            }
+          />
+
+          <Route
+            path="departments"
+            element={
+              <RoleRoute allowedRoles={["admin"]}>
+                <Departments />
+              </RoleRoute>
+            }
+          />
+
+          <Route
+            path="subjects"
+            element={
+              <RoleRoute allowedRoles={["admin"]}>
+                <Subjects />
+              </RoleRoute>
+            }
+          />
+
+          <Route
+            path="teachers"
+            element={
+              <RoleRoute allowedRoles={["admin"]}>
+                <Teachers />
+              </RoleRoute>
+            }
+          />
+
+          <Route
+            path="classes"
+            element={
+              <RoleRoute allowedRoles={["admin"]}>
+                <Classes />
+              </RoleRoute>
+            }
+          />
+
+          <Route
+            path="enrollments"
+            element={
+              <RoleRoute allowedRoles={["admin"]}>
+                <Enrollments />
+              </RoleRoute>
+            }
+          />
+
+          <Route
+            path="class-assignments"
+            element={
+              <RoleRoute allowedRoles={["admin"]}>
+                <ClassAssignments />
+              </RoleRoute>
+            }
+          />
+
+          <Route
+            path="marks"
+            element={
+              <RoleRoute allowedRoles={["admin", "teacher"]}>
+                <Marks />
+              </RoleRoute>
+            }
+          />
+
+          <Route
+            path="report"
+            element={
+              <RoleRoute allowedRoles={["admin", "teacher"]}>
+                <Report />
+              </RoleRoute>
+            }
+          />
         </Route>
-        <Route path="*" element={<Navigate to="/login" replace />} />
+
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

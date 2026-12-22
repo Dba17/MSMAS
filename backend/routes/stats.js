@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 import pool from "../db.js";
 import { authenticate } from "../middleware/auth.js";
@@ -7,6 +6,11 @@ const router = Router();
 
 // ADMIN DASHBOARD STATISTICS
 router.get("/admin", authenticate, async (req, res) => {
+  if (req.user.role !== "admin") {
+    return res.status(403).json({
+      error: "Administrator access required",
+    });
+  }
   try {
     const result = await pool.query(`
       SELECT
@@ -22,7 +26,7 @@ router.get("/admin", authenticate, async (req, res) => {
       totalStudents: Number(stats.totalStudents),
       totalTeachers: Number(stats.totalTeachers),
       totalClasses: Number(stats.totalClasses),
-      totalSubjects: Number(stats.totalSubjects)
+      totalSubjects: Number(stats.totalSubjects),
     });
   } catch (err) {
     console.error("Admin stats error:", err.message);
@@ -32,19 +36,24 @@ router.get("/admin", authenticate, async (req, res) => {
 
 // TEACHER DASHBOARD STATISTICS
 router.get("/teacher", authenticate, async (req, res) => {
+  if (req.user.role !== "teacher") {
+    return res.status(403).json({
+      error: "Teacher access required"
+    });
+  }
   try {
     const teacherResult = await pool.query(
       `SELECT id, name
        FROM teachers
        WHERE user_id = $1`,
-      [req.user.id]
+      [req.user.id],
     );
 
     if (!teacherResult.rowCount) {
       return res.json({
         subjects: [],
         totalStudents: 0,
-        name: ""
+        name: "",
       });
     }
 
@@ -58,7 +67,7 @@ router.get("/teacher", authenticate, async (req, res) => {
        JOIN subjects s ON ta.subject_id = s.id
        WHERE ta.teacher_id = $1
        ORDER BY s.name`,
-      [teacherId]
+      [teacherId],
     );
 
     // Count distinct enrolled students across the teacher's assigned classes
@@ -67,13 +76,13 @@ router.get("/teacher", authenticate, async (req, res) => {
        FROM enrollments e
        JOIN teaching_assignments ta ON ta.class_id = e.class_id
        WHERE ta.teacher_id = $1`,
-      [teacherId]
+      [teacherId],
     );
 
     res.json({
       subjects: subjectsResult.rows,
       totalStudents: Number(studentsResult.rows[0].totalStudents),
-      name: teacherName
+      name: teacherName,
     });
   } catch (err) {
     console.error("Teacher stats error:", err.message);

@@ -6,7 +6,7 @@ import { authenticate, requireAdmin } from "../middleware/auth.js";
 const router = Router();
 
 // GET all teachers with their departments, classes and subjects
-router.get("/", authenticate, async (req, res) => {
+router.get("/", authenticate, requireAdmin, async (req, res) => {
   try {
     const teachersResult = await pool.query(`
       SELECT

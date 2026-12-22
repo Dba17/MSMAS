@@ -4,36 +4,50 @@ import api from "../api.js";
 
 export default function RegisterStudent() {
   const navigate = useNavigate();
+
   const [form, setForm] = useState({
     first_name: "",
     middle_name: "",
     last_name: "",
     gender: "",
     email: "",
+    password: "",
   });
+
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [success, setSuccess] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const set = (k) => (e) =>
+    setForm({ ...form, [k]: e.target.value });
 
   const submit = async (e) => {
     e.preventDefault();
     setError("");
+
     const nameRegex = /^[A-Za-z]+$/;
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!nameRegex.test(form.first_name.trim()))
       return setError("First name must contain letters only.");
+
     if (form.middle_name.trim() && !nameRegex.test(form.middle_name.trim()))
       return setError("Middle name must contain letters only.");
+
     if (!nameRegex.test(form.last_name.trim()))
       return setError("Last name must contain letters only.");
+
     if (!emailRegex.test(form.email.trim()))
       return setError("Please enter a valid email address.");
-    if (!form.gender) return setError("Please select your gender.");
+
+    if (!form.gender)
+      return setError("Please select your gender.");
+
+    if (form.password.length < 8)
+      return setError("Password must contain at least 8 characters.");
 
     setLoading(true);
+
     try {
       const { data } = await api.post("/auth/register-student", {
         first_name: form.first_name.trim(),
@@ -41,12 +55,18 @@ export default function RegisterStudent() {
         last_name: form.last_name.trim(),
         gender: form.gender,
         email: form.email.trim(),
+        password: form.password,
       });
-      setSuccess(data.message);
+
+      setSuccess({
+        message: data.message,
+        username: data.username,
+      });
     } catch (err) {
       setError(err.response?.data?.error || "Registration failed.");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (
@@ -59,10 +79,19 @@ export default function RegisterStudent() {
 
         {success ? (
           <div className="text-center">
-            <div className="text-success fw-semibold mb-2">{success}</div>
-            <p className="text-muted small mb-3">
-              Check your email for your username and password.
+            <div className="text-success fw-semibold mb-3">
+              {success.message}
+            </div>
+
+            <div className="alert alert-success">
+              <div className="small mb-1">Your generated username</div>
+              <h4 className="fw-bold mb-0">{success.username}</h4>
+            </div>
+
+            <p className="text-muted small">
+              Keep your username and password safe. Use them to log in.
             </p>
+
             <button
               className="btn btn-primary w-100"
               onClick={() => navigate("/login")}
@@ -82,6 +111,7 @@ export default function RegisterStudent() {
                   required
                 />
               </div>
+
               <div className="col">
                 <label className="form-label">Middle Name</label>
                 <input
@@ -90,6 +120,7 @@ export default function RegisterStudent() {
                   onChange={set("middle_name")}
                 />
               </div>
+
               <div className="col">
                 <label className="form-label">Last Name</label>
                 <input
@@ -110,8 +141,20 @@ export default function RegisterStudent() {
                 onChange={set("email")}
                 required
               />
+            </div>
+
+            <div className="mb-3">
+              <label className="form-label">Password</label>
+              <input
+                className="form-control"
+                type="password"
+                value={form.password}
+                onChange={set("password")}
+                minLength={8}
+                required
+              />
               <div className="form-text">
-                Your username and password will be sent to this email.
+                Use at least 8 characters.
               </div>
             </div>
 
@@ -129,7 +172,10 @@ export default function RegisterStudent() {
               </select>
             </div>
 
-            {error && <div className="text-danger small mb-2">{error}</div>}
+            {error && (
+              <div className="text-danger small mb-2">{error}</div>
+            )}
+
             <button
               className="btn btn-primary w-100"
               type="submit"
@@ -137,9 +183,11 @@ export default function RegisterStudent() {
             >
               {loading ? "Registering..." : "Register"}
             </button>
+
             <p className="text-center mt-3 small text-muted">
               Already have an account? <Link to="/login">Login</Link>
             </p>
+
             <p className="text-center small text-muted">
               Are you a teacher?{" "}
               <Link to="/register">Register as teacher</Link>
