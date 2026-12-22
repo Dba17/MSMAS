@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Build output
+dist/
+build/
+**/dist/
+**/build/
+
+# Deployment
+.vercel/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+
+# Local MySQL backup - never upload
+backend_mysql_backup/
+DEPLOYMENT.md
+DEPLOYMENT.md

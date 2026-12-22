@@ -1,0 +1,60 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", sans-serif;
+  background: #f0f2f5;
+}
+
+.sidebar {
+  width: 220px;
+  min-height: 100vh;
+  background: #1e293b;
+}
+
+.sidebar a,
+.sidebar .nav-link {
+  color: #cbd5e1;
+  font-size: 14px;
+  padding: 10px 20px;
+  display: block;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+  background: #334155;
+  color: #fff;
+}
+
+.sidebar .logout-btn {
+  color: #f87171;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 10px 20px;
+}
+
+.badge-pass {
+  background: #dcfce7;
+  color: #16a34a;
+}
+.badge-fail {
+  background: #fee2e2;
+  color: #dc2626;
+}
+.badge-incomplete {
+  background: #fef9c3;
+  color: #ca8a04;
+}
+
+@media print {
+  .sidebar,
+  .no-print {
+    display: none !important;
+  }
+  .main {
+    padding: 0;
+  }
+}
